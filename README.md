@@ -42,6 +42,8 @@ Na hospedagem, configure as duas variáveis e redirecione todas as rotas para `i
 - **Conta a pagar é uma despesa pendente** e conta a receber, uma receita pendente. Pagar muda o status do mesmo registro, então não existe duplicação. "Atrasado" é derivado do vencimento.
 - **Receitas e despesas** são somadas por competência e incluem as pendentes; as canceladas ficam fora.
 - **Cartão**: a compra é a despesa; pagar a fatura só tira dinheiro da conta. Em Configurações dá para escolher se a compra parcelada conta inteira na data da compra (padrão) ou parcela a parcela.
+- **Salário**: a página Salário lança o valor uma vez por mês, no dia escolhido, como receita pendente. Conta em Receitas no mês do recebimento; o saldo só muda ao confirmar.
+- **Valor da fatura**: dá para informar só o total, sem detalhar as compras. O app lança a diferença para as compras já registradas naquela fatura, como despesa no mês do vencimento. Se detalhar compras depois, informe o total de novo para recalcular.
 - **Fatura**: compra no dia do fechamento vai para a próxima. Aberta (antes de fechar), Fechada, Pendente de pagamento (até 5 dias do vencimento ou paga em parte), Paga, Atrasada.
 - **Parcelas** somam sempre o valor exato: os centavos que sobram vão para as primeiras.
 - **Metas** reservam dinheiro que já existe. O aporte não muda saldo e não passa do saldo livre da conta vinculada.

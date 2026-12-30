@@ -95,6 +95,8 @@ export interface CardPurchase {
   purchase_date: ISODate
   installments_count: number
   notes: string
+  /** Preenchido só no valor da fatura informado direto. */
+  invoice_id: string | null
 }
 export interface CardInstallment {
   id: string

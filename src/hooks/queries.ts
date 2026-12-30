@@ -118,6 +118,13 @@ export const useSettledTransactions = (kind: Kind, from: ISODate, to: ISODate) =
       .gte("paid_date", from).lte("paid_date", to).order("paid_date", { ascending: false }).order("id")),
   })
 
+export const useSalaries = (categoryId: string | undefined) =>
+  useQuery({
+    queryKey: ["transactions", "salary", categoryId],
+    enabled: Boolean(categoryId),
+    queryFn: () => all<Transaction>(() => supabase.from("transactions").select("*").eq("kind", "income").eq("category_id", categoryId!).neq("status", "cancelled").order("due_date").order("id")),
+  })
+
 export const useTransfers = () =>
   useQuery({ queryKey: ["transfers"], queryFn: () => all<Transfer>(() => supabase.from("transfers").select("*").order("transfer_date", { ascending: false }).order("id")) })
 
@@ -153,6 +160,7 @@ export const useInstallments = (cardId: string) =>
 export const usePurchases = (cardId: string) =>
   useQuery({
     queryKey: ["purchases", cardId],
+    enabled: Boolean(cardId),
     queryFn: () => all<CardPurchase>(() => supabase.from("card_purchases").select("*").eq("card_id", cardId).order("purchase_date", { ascending: false }).order("id")),
   })
 

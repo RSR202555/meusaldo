@@ -184,6 +184,58 @@ describe("cartões, faturas e parcelamentos", () => {
     for (const r of rows.filter((x) => x.open)) expect(r.closing_date.slice(8)).toBe("08")
   })
 
+  const setTotal = (c: string, month: string, total: number, cat: string | null = null) => q("select set_invoice_total($1,$2,$3,$4)", [c, month, total, cat])
+
+  it("valor da fatura informado direto cai no mês do vencimento e é pago sem segunda despesa", async () => {
+    const c = await card(10000, 29, 11)
+    await setTotal(c, "2025-01-01", 850.5, await category("Outros"))
+    expect(await one("select total, closing_date, due_date from invoice_summaries")).toEqual({ total: 850.5, closing_date: "2024-12-29", due_date: "2025-01-11" })
+    expect((await totals("2025-01-01", "2025-01-31")).expense).toBe(850.5)
+    expect((await one("select available a from card_summaries")).a).toBe(9149.5)
+    const { id } = await one("select id from card_invoices")
+    await q("select pay_invoice($1,$2,850.5,'2025-01-11')", [id, nubank])
+    expect(await balance(nubank)).toBe(149.5)
+    expect((await totals()).expense).toBe(850.5)
+    await expect(setTotal(c, "2025-01-01", 800)).rejects.toThrow(/Estorne/)
+    const history = await q("select card_debt from financial_history('2024-11-01','2025-01-31')")
+    expect(history.map((h) => h.card_debt)).toEqual([0, 850.5, 0])
+  })
+
+  it("valor da fatura completa as compras detalhadas sem contar em dobro, e informar de novo substitui", async () => {
+    const c = await card()
+    await buy(c, 300, "2025-01-03", 3)
+    await setTotal(c, "2025-01-01", 500)
+    await setTotal(c, "2025-01-20", 450)
+    expect((await q("select total from invoice_summaries order by due_date")).map((r) => r.total)).toEqual([450, 100, 100])
+    await buy(c, 50, "2025-01-04")
+    await setTotal(c, "2025-01-01", 450)
+    expect((await one("select amount a from card_purchases where invoice_id is not null")).a).toBe(300)
+    await expect(setTotal(c, "2025-01-01", 149.99)).rejects.toThrow(/somam mais/)
+    await setTotal(c, "2025-01-01", 150)
+    expect((await one("select count(*)::int n from card_purchases where invoice_id is not null")).n).toBe(0)
+  })
+
+  it("valor da fatura não muda de fatura ao ser editado nem aceita cartão de outro usuário", async () => {
+    const c = await card()
+    await setTotal(c, "2025-01-01", 100)
+    const p = await one("select id from card_purchases")
+    await q("select update_card_purchase($1,'Valor da fatura',120,null,'2025-06-20',1)", [p.id])
+    expect(await one("select total, due_date from invoice_summaries")).toEqual({ total: 120, due_date: "2025-01-12" })
+    for (const bad of [0, -5, 1.234]) await expect(setTotal(c, "2025-01-01", bad)).rejects.toThrow(/valor válido/)
+    user = await newUser()
+    await expect(setTotal(c, "2025-01-01", 100)).rejects.toThrow(/não encontrado/)
+  })
+
+  it("mudar o vencimento do cartão leva junto a data do valor informado", async () => {
+    const c = await card(5000, 5, 12)
+    const month = (await one("select (date_trunc('month', app_today()) + interval '2 months')::date::text m")).m as string
+    await setTotal(c, month, 100)
+    await q("update credit_cards set closing_day=25, due_day=3")
+    const r = await one("select p.purchase_date, i.due_date from card_purchases p join card_invoices i on i.id = p.invoice_id")
+    expect(r.purchase_date).toBe(r.due_date)
+    expect(r.due_date.slice(8)).toBe("03")
+  })
+
   it("fatura futura fica aberta", async () => {
     await buy(await card(), 10, await today())
     expect((await one("select status s from invoice_summaries")).s).toMatch(/open/)

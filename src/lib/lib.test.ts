@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { addMonths, diffDays, endOfMonth, monthsBetween } from "./date"
 import { splitInstallments, sum } from "./money"
+import { salaryDates } from "@/features/salary/salary"
 import { presetPeriod, shiftMonth } from "./period"
 import { buildOccurrences } from "./recurrence"
 
@@ -13,6 +14,14 @@ describe("datas", () => {
     expect(endOfMonth("2026-12-05")).toBe("2026-12-31")
     expect(diffDays("2026-12-30", "2027-01-02")).toBe(3)
     expect(monthsBetween("2026-11-20", "2027-01-05")).toEqual(["2026-11-01", "2026-12-01", "2027-01-01"])
+  })
+})
+
+describe("salário", () => {
+  it("repete o dia em cada mês e respeita meses curtos", () => {
+    expect(salaryDates("2027-01-01", 5, 3)).toEqual(["2027-01-05", "2027-02-05", "2027-03-05"])
+    expect(salaryDates("2027-01-15", 31, 4)).toEqual(["2027-01-31", "2027-02-28", "2027-03-31", "2027-04-30"])
+    expect(salaryDates("2027-12-01", 30, 3)).toEqual(["2027-12-30", "2028-01-30", "2028-02-29"])
   })
 })
 

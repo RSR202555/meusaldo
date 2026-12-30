@@ -23,7 +23,7 @@ export default function CardsPage() {
     <>
       <PageHeader title="Cartões de crédito" description="Limites, faturas e parcelas futuras.">
         <Button variant="outline" onClick={() => modal.show()}>Novo cartão</Button>
-        {active.length > 0 && <Button onClick={() => entry.purchase()}>Registrar compra</Button>}
+        {active.length > 0 && <><Button variant="outline" onClick={() => entry.invoiceTotal()}>Valor da fatura</Button><Button onClick={() => entry.purchase()}>Registrar compra</Button></>}
       </PageHeader>
       <Loaded queries={[cards, invoices]}>{() => list.length === 0 ? (
         <Panel><EmptyState icon={CardIcon} title="Cadastre seu primeiro cartão" description="Com os dias de fechamento e vencimento, cada compra e parcela cai na fatura certa."><Button onClick={() => modal.show()}>Novo cartão</Button></EmptyState></Panel>

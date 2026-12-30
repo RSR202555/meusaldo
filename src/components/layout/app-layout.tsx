@@ -1,5 +1,5 @@
 import {
-  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarArrowDown, CalendarArrowUp, ChartColumn, CreditCard, HandCoins, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus,
+  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, BriefcaseBusiness, CalendarArrowDown, CalendarArrowUp, ChartColumn, CreditCard, HandCoins, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus,
   ReceiptText, Settings, SlidersHorizontal, Target, Wallet, type LucideIcon,
 } from "lucide-react"
 import { Suspense, useState } from "react"
@@ -25,6 +25,7 @@ const NAV: Item[] = [
   { to: "/cartoes", label: "Cartões de crédito", icon: CreditCard, badge: "invoice" },
   { to: "/pagar", label: "Contas a pagar", icon: CalendarArrowUp, badge: "payable" },
   { to: "/receber", label: "Contas a receber", icon: CalendarArrowDown, badge: "receivable" },
+  { to: "/salario", label: "Salário", icon: BriefcaseBusiness },
   { to: "/planejamento", label: "Planejamento financeiro", icon: SlidersHorizontal },
   { to: "/metas", label: "Metas financeiras", icon: Target },
   { to: "/dividas", label: "Dívidas e empréstimos", icon: HandCoins, badge: "debt" },
@@ -90,7 +91,9 @@ function NewEntryMenu({ children, side }: { children: React.ReactNode; side: "ri
       <DropdownMenuContent side={side} align={side === "top" ? "center" : "start"} className="w-52">
         <DropdownMenuItem onSelect={() => entry.transaction({ kind: "expense" })}><ArrowUpRight /> Despesa</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => entry.transaction({ kind: "income" })}><ArrowDownLeft /> Receita</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => entry.salary()}><BriefcaseBusiness /> Salário</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => entry.purchase()}><CreditCard /> Compra no cartão</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => entry.invoiceTotal()}><ReceiptText /> Valor da fatura</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => entry.transfer()}><ArrowLeftRight /> Transferência</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

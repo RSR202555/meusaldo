@@ -81,7 +81,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-px border-t bg-border lg:grid-cols-3">
-                <Stat label="Receitas" value={t.income} tone="income" hint={t.incomePending > 0 ? <><Money value={t.incomePending} /> a receber</> : periodLabel(period)} />
+                <Stat label="Receitas" value={t.income} tone="income" hint={t.incomePending > 0 ? <><Money value={t.incomePending} /> a receber</> : t.income === 0 && !commitments.data!.some((c) => c.type === "receivable") ? <Link to="/salario" className="underline underline-offset-2 hover:text-foreground">Cadastrar salário</Link> : periodLabel(period)} />
                 <Stat label="Despesas" value={t.expense} tone="expense" hint={t.expensePending > 0 ? <><Money value={t.expensePending} /> a pagar</> : periodLabel(period)} />
                 <Stat className="max-lg:col-span-2" label="Resultado do período" value={t.result} tone="auto" hint={t.income > 0 ? `${formatPercent((t.result / t.income) * 100)} das receitas` : "Receitas menos despesas"} />
               </div>

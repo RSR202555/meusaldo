@@ -11,6 +11,7 @@ const AccountDetail = lazy(() => import("@/features/accounts/account-page"))
 const Cards = lazy(() => import("@/features/cards/cards-page"))
 const CardDetail = lazy(() => import("@/features/cards/card-page"))
 const Bills = lazy(() => import("@/features/bills/bills-page"))
+const Salary = lazy(() => import("@/features/salary/salary-page"))
 const Budgets = lazy(() => import("@/features/budgets/budgets-page"))
 const Goals = lazy(() => import("@/features/goals/goals-page"))
 const Debts = lazy(() => import("@/features/debts/debts-page"))
@@ -37,6 +38,7 @@ export function App() {
           <Route path="cartoes/:id" element={<CardDetail />} />
           <Route path="pagar" element={<Bills key="expense" kind="expense" />} />
           <Route path="receber" element={<Bills key="income" kind="income" />} />
+          <Route path="salario" element={<Salary />} />
           <Route path="planejamento" element={<Budgets />} />
           <Route path="metas" element={<Goals />} />
           <Route path="dividas" element={<Debts />} />
